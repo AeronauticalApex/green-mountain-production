@@ -102,7 +102,7 @@
         im.classList.add('fly');
       });
       burst.classList.add('out');
-      setTimeout(function () { hero.classList.remove('is-intro'); }, 380);
+      setTimeout(function () { hero.classList.remove('is-intro'); document.documentElement.classList.remove('intro'); }, 380);
       setTimeout(function () { burst.innerHTML = ''; }, 1700);
       try { sessionStorage.setItem('gmp.intro', '1'); } catch (e) { /* ignore */ }
       if (!paused) setTimeout(function () { if (!paused) startStory(); }, 1300);
@@ -135,6 +135,7 @@
       setTimeout(ready, 2500);
     }
     var seen = false; try { seen = sessionStorage.getItem('gmp.intro') === '1'; } catch (e) { /* ignore */ }
+    if (paused || seen) document.documentElement.classList.remove('intro');
     if (paused) { introDone = true; }
     else if (seen) { introDone = true; startStory(); }
     else playIntro();
