@@ -56,7 +56,7 @@
       { line: 'We’ll capture it. Life’s moments, through <em>lenses.</em>', cap: 'Photography + Film / Springfield, VT', imgs: ['couple-embrace', 'street-cafe'] }
     ];
     var seq = [];
-    CH.forEach(function (c, ci) { c.imgs.forEach(function (n) { seq.push({ ch: ci, src: IMG + n + '.webp' }); }); });
+    CH.forEach(function (c, ci) { c.imgs.forEach(function (n) { seq.push({ ch: ci, src: IMG + n + '.webp', bg: IMG + 'bg-' + n + '.webp' }); }); });
     var lineEl = $('#heroLine'), capEl = $('#heroCap'), si = -1, curCh = -1, hT = null, SLIDE_MS = 3400;
     var shots = $$('#heroPhoto img');
     var layers = [slidesEl.firstElementChild, document.createElement('div')];
@@ -70,12 +70,12 @@
     function step() {
       si = (si + 1) % seq.length; var s = seq[si];
       var next = layers[1 - top], prev = layers[top];
-      next.style.backgroundImage = 'url(' + s.src + ')';
+      next.style.backgroundImage = 'url(' + s.bg + ')';
       next.classList.remove('is-on'); void next.offsetWidth;
       shots[1 - top].src = s.src; shots[1 - top].classList.add('is-on'); shots[top].classList.remove('is-on');
       next.classList.add('is-on'); prev.classList.remove('is-on'); top = 1 - top;
       setLine(s.ch);
-      new Image().src = seq[(si + 1) % seq.length].src;
+      var nx = seq[(si + 1) % seq.length]; new Image().src = nx.src; new Image().src = nx.bg;
       runBar($('#heroProg'), SLIDE_MS);
     }
     function startStory() { stopStory(); step(); hT = setInterval(step, SLIDE_MS); }
@@ -87,11 +87,12 @@
        rises once and falls once (a single flash, limit is three a second).
        No white or black frames in between. Keep the order if photos change. */
     var burst = $('#burst'), bT = null, introDone = false;
+    var lite = window.matchMedia('(max-width:900px),(hover:none)').matches;
     function endIntro() {
       if (introDone) return; introDone = true; clearInterval(bT);
       /* Only the top few prints fly; the buried ones just drop out, so the
          browser animates 6 layers instead of 21 and the scatter stays smooth. */
-      var shown = [].slice.call(burst.querySelectorAll('img.in')), top = shown.slice(-6);
+      var shown = [].slice.call(burst.querySelectorAll('img.in')), top = shown.slice(lite ? -4 : -6);
       top.forEach(function (im, k) {
         var a = (k / top.length) * Math.PI * 2 + .6;
         im.style.setProperty('--ox', Math.round(Math.cos(a) * 46) + 'vw');
@@ -122,11 +123,11 @@
         im.style.setProperty('--r', rot[i] + 'deg'); im.style.setProperty('--x', dx[i] + 'vw'); im.style.setProperty('--y', dy[i] + 'vh');
         burst.appendChild(im); return im;
       });
-      var i = 0;
+      var i = 0, KEEP = lite ? 5 : 9;
       function go() {
         bT = setInterval(function () {
           if (i >= cards.length) { clearInterval(bT); setTimeout(endIntro, 900); return; }
-          cards[i++].classList.add('in');
+          cards[i].classList.add('in'); if (i >= KEEP) cards[i - KEEP].classList.add('under'); i++;
         }, 75);
       }
       var waited = false, ready = function () { if (!waited) { waited = true; go(); } };
@@ -144,7 +145,7 @@
 
   /* ---------- drifting background photos ---------- */
   var ghosts = $$('[data-par]');
-  if (ghosts.length) {
+  if (ghosts.length && !window.matchMedia('(max-width:900px),(hover:none)').matches) {
     var tick = false;
     var par = function () {
       tick = false; if (paused) return;
