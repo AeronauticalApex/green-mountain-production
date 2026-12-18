@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Document — Green Mountain Production</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#141516">
+<link rel="icon" type="image/png" href="assets/img/logo-64.png">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/doc.css">
+</head>
+<body class="docpage">
+<div class="doc-bar">
+  <a class="brand" href="index.html" aria-label="Green Mountain Production, home">
+    <img src="assets/img/logo-180.png" width="36" height="36" alt="">
+    <span class="brand-t">Green Mountain<br>Production</span>
+  </a>
+  <button class="btn btn-sm btn-ghost" id="printBtn" hidden>Print / save PDF</button>
+</div>
+
+<main id="main">
+  <div class="doc-msg" id="msg"><p class="mono idx">Loading</p><h1>Opening your document…</h1></div>
+  <div class="doc-wrap" id="wrap" hidden>
+    <article class="paper" id="paper"></article>
+    <section class="doc-act" id="act" hidden aria-live="polite"></section>
+    <p class="doc-foot mono">Green Mountain Production · Springfield, Vermont · (802) 777-9972</p>
+  </div>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/docs.js"></script>
+<script src="assets/js/doc.js"></script>
+</body>
+</html>
