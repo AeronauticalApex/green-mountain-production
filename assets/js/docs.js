@@ -14,7 +14,7 @@
 
   function head(p, title) {
     return '<header class="d-head">' +
-      '<div class="d-brand"><img src="assets/img/logo-180.png" width="72" height="72" alt="Green Mountain Production logo">' +
+      '<div class="d-brand"><img src="assets/img/logo-512.png" width="72" height="72" alt="Green Mountain Production logo">' +
       '<div><strong>' + esc(B.name) + '</strong><span>' + esc(B.owner) + '</span><span>' + esc(B.city) + '</span><span>' + esc(B.phoneDisplay) + '</span><span>' + esc(B.email) + '</span></div></div>' +
       '<div class="d-title"><h1>' + title + '</h1><dl>' +
       '<div><dt>No.</dt><dd>' + esc(p.n) + '</dd></div>' +
