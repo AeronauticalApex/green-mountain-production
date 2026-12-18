@@ -341,7 +341,10 @@ select:disabled{opacity:.5}
 .burst{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;pointer-events:none;overflow:hidden}
 .burst img{grid-area:1/1;max-width:min(66vw,540px);max-height:54vh;width:auto;height:auto;border:clamp(5px,.7vw,9px) solid #f6f1dc;box-shadow:0 14px 40px rgba(0,0,0,.55);opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.12)}
 .burst img.in{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1);transition:transform .11s cubic-bezier(.2,.9,.3,1.2),opacity .03s}
-.burst.out img{opacity:0;transform:translate(calc(var(--x)*7),calc(var(--y)*7)) rotate(calc(var(--r)*2.5)) scale(1.35);transition:transform 1s var(--ease),opacity .8s ease}
+.burst img{will-change:transform,opacity;backface-visibility:hidden}
+.burst.out img{opacity:0;transition:opacity .22s linear}
+.burst.out img.fly{transform:translate3d(var(--ox),var(--oy),0) rotate(var(--or)) scale(1.18);transition:transform 1.25s cubic-bezier(.16,.84,.3,1) var(--d),opacity .95s cubic-bezier(.4,0,.6,1) var(--d)}
+.hero-slides,.hero-photo,.hero-in{will-change:opacity}
 
 /* ---------- single motion switch ---------- */
 .motion{display:flex;justify-content:flex-end;padding:.35rem var(--pad) 0}

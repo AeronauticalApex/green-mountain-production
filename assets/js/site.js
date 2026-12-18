@@ -89,10 +89,22 @@
     var burst = $('#burst'), bT = null, introDone = false;
     function endIntro() {
       if (introDone) return; introDone = true; clearInterval(bT);
-      burst.classList.add('out'); hero.classList.remove('is-intro');
-      setTimeout(function () { burst.innerHTML = ''; }, 1000);
+      /* Only the top few prints fly; the buried ones just drop out, so the
+         browser animates 6 layers instead of 21 and the scatter stays smooth. */
+      var shown = [].slice.call(burst.querySelectorAll('img.in')), top = shown.slice(-6);
+      top.forEach(function (im, k) {
+        var a = (k / top.length) * Math.PI * 2 + .6;
+        im.style.setProperty('--ox', Math.round(Math.cos(a) * 46) + 'vw');
+        im.style.setProperty('--oy', Math.round(Math.sin(a) * 40) + 'vh');
+        im.style.setProperty('--or', (k % 2 ? 1 : -1) * (10 + k * 3) + 'deg');
+        im.style.setProperty('--d', (top.length - 1 - k) * 45 + 'ms');
+        im.classList.add('fly');
+      });
+      burst.classList.add('out');
+      setTimeout(function () { hero.classList.remove('is-intro'); }, 380);
+      setTimeout(function () { burst.innerHTML = ''; }, 1700);
       try { sessionStorage.setItem('gmp.intro', '1'); } catch (e) { /* ignore */ }
-      if (!paused) startStory();
+      if (!paused) setTimeout(function () { if (!paused) startStory(); }, 1300);
     }
     function playIntro() {
       var up = ['car', 'rocket', 'city-street', 'grad-stage', 'grad-family', 'park', 'couple-embrace', 'wedding', 'snowboard', 'street-cafe', 'couple-walk'];
