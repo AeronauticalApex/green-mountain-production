@@ -18,6 +18,12 @@
       return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
     });
   }
+  /* Starting staff code for preview mode, so the code is the same on every
+     device. Changing it in Settings saves a new one on that device only. This
+     hash is public and a 4-digit code is guessable from it: fine here because
+     preview mode holds no shared data. Live mode keeps its code in the database. */
+  var START_PIN = { salt: '1cb27c72ac87f47a', hash: '3081c2d52836b2b4e31d5ea48966273cebebf1aba3119bb6bb18c93cd66f5360' };
+  function pinRec() { return get('pin', null) || START_PIN; }
   function today() { return new Date().toISOString(); }
 
   var DEFAULT_SETTINGS = {
@@ -76,16 +82,16 @@
       return Promise.resolve({ num: j.num });
     },
     availability: function () { return Promise.resolve(publicAvailability(mergeSettings(get('settings', {})), get('jobs', []))); },
-    pinState: function () { return Promise.resolve(get('pin', null) ? 'set' : 'unset'); },
+    pinState: function () { return Promise.resolve(pinRec() ? 'set' : 'unset'); },
     createPin: function (pin) {
-      if (get('pin', null)) return Promise.reject(new Error('A code already exists'));
+      if (pinRec()) return Promise.reject(new Error('A code already exists'));
       var salt = uid(16);
       return sha(salt + pin).then(function (h) { set('pin', { salt: salt, hash: h }); sessionStorage.setItem(LS + 'auth', '1'); return { ok: true }; });
     },
     login: function (pin) {
       var lock = get('lock', { fails: 0, until: 0 });
       if (Date.now() < lock.until) return Promise.resolve({ ok: false, wait: Math.ceil((lock.until - Date.now()) / 1000) });
-      var p = get('pin', null); if (!p) return Promise.resolve({ ok: false });
+      var p = pinRec(); if (!p) return Promise.resolve({ ok: false });
       return sha(p.salt + pin).then(function (h) {
         if (h === p.hash) { set('lock', { fails: 0, until: 0 }); sessionStorage.setItem(LS + 'auth', '1'); return { ok: true }; }
         lock.fails++; if (lock.fails >= 5) { lock.until = Date.now() + 5 * 60000; lock.fails = 0; }
@@ -107,7 +113,7 @@
     deleteJob: function (id) { set('jobs', get('jobs', []).filter(function (j) { return j.id !== id; })); return Promise.resolve(); },
     saveSettings: function (s) { set('settings', s); return Promise.resolve(); },
     changePin: function (oldPin, newPin) {
-      var p = get('pin', null);
+      var p = pinRec();
       return sha(p.salt + oldPin).then(function (h) {
         if (h !== p.hash) return { ok: false };
         var salt = uid(16); return sha(salt + newPin).then(function (h2) { set('pin', { salt: salt, hash: h2 }); return { ok: true }; });
