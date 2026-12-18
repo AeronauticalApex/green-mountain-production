@@ -25,7 +25,7 @@
   function pinScreen(mode, firstPin) {
     var entered = '', busy = false;
     var titles = { login: 'Enter your code', create: 'Create a 4-digit code', confirm: 'Enter it again to confirm' };
-    app.innerHTML = '<main class="pin"><a class="pin-back mono" href="index.html">← Back to site</a>' +
+    app.innerHTML = '<main class="pin enter"><a class="pin-back mono" href="index.html">← Back to site</a>' +
       '<div class="pin-box"><img src="assets/img/logo-180.png" width="64" height="64" alt="">' +
       '<p class="mono idx">Staff access</p><h1 id="pinT">' + titles[mode] + '</h1>' +
       '<div class="pin-dots" id="dots" role="img" aria-label="0 of 4 digits entered"><i></i><i></i><i></i><i></i></div>' +
@@ -95,10 +95,13 @@
         return '<button data-act="nav" data-v="' + t[0] + '"' + (cur === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[2] ? '<b>' + t[2] + '</b>' : '') + '</button>';
       }).join('') + '</nav>' +
       '<div class="side-foot"><span class="mono mode">' + (store.remote ? 'Live' : 'Preview mode') + '</span><button class="mono" data-act="lock">Lock ↗</button></div></aside>' +
-      '<main class="main" id="main">' + body + '</main></div>';
+      '<main class="main' + (entering ? ' enter' : '') + '" id="main">' + body + '</main></div>';
+    if (firstShell) { firstShell = false; app.firstChild.classList.add('boot'); }
+    entering = false;
     if (S.view === 'job') bindQuoteLive();
   }
-  function go(v, id) { S.view = v; S.jobId = id || null; S.preview = null; S.adding = false; render(); window.scrollTo(0, 0); }
+  var entering = true, firstShell = true;
+  function go(v, id) { entering = true; S.view = v; S.jobId = id || null; S.preview = null; S.adding = false; render(); window.scrollTo(0, 0); }
   function head(kicker, title, right) { return '<header class="pg-head"><div><p class="mono idx">' + kicker + '</p><h1>' + title + '</h1></div>' + (right || '') + '</header>'; }
   function tag(s) { return '<span class="tag tag-' + s + '">' + STATUS[s] + '</span>'; }
   function when(j) { return j.date ? fmt.date(j.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + (j.time ? ' · ' + fmt.time(j.time) : '') : 'Date open'; }
