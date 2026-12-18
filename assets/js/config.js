@@ -8,8 +8,8 @@ window.GMP_CONFIG = {
     email: 'micahbathrick@gmail.com',
     phone: '+18027779972',
     phoneDisplay: '(802) 777-9972',
-    city: 'Springfield, Vermont',
-    county: 'Windsor County',
+    city: 'Burlington, Vermont',
+    county: 'Chittenden County',
     state: 'Vermont',
     instagram: 'greenmountainproduction'
   },

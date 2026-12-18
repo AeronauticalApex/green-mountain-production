@@ -421,3 +421,10 @@ html.intro{overflow:hidden}
 html.intro .hdr{opacity:0;pointer-events:none}
 html.intro .hero-in,html.intro .hero-bar,html.intro .hero-slides,html.intro .hero-photo{opacity:0}
 html.intro .skip:not(:focus){opacity:0}
+
+/* ---------- intro loading line (only shows on a slow connection) ---------- */
+.intro-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:.9rem;opacity:0;transition:opacity .4s ease;pointer-events:none}
+.intro-load.on{opacity:1}
+.intro-load-t{font:400 .68rem/1 'GMono',monospace;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,248,215,.55)}
+.intro-load-bar{display:block;width:min(46vw,180px);height:1px;background:rgba(255,248,215,.14);overflow:hidden}
+.intro-load-bar i{display:block;height:100%;background:#FFF8D7;transform:scaleX(0);transform-origin:left;transition:transform .35s ease}

@@ -53,7 +53,7 @@
       { line: 'No matter what your <em>passion</em> may be.', cap: 'Green Mountain Production', imgs: ['city-street', 'park'] },
       { line: 'Starting a new <em>chapter</em> in your life.', cap: 'Weddings / Graduations / Portraits', imgs: ['wedding', 'grad-stage', 'couple-walk', 'grad-family'] },
       { line: 'Chasing the high of <em>adrenaline.</em>', cap: 'Automotive / Sports', imgs: ['car', 'snowboard', 'rocket'] },
-      { line: 'We’ll capture it. Life’s moments, through <em>lenses.</em>', cap: 'Photography + Film / Springfield, VT', imgs: ['couple-embrace', 'street-cafe'] }
+      { line: 'We’ll capture it. Life’s moments, through <em>lenses.</em>', cap: 'Photography + Film / Burlington, VT', imgs: ['couple-embrace', 'street-cafe'] }
     ];
     var seq = [];
     CH.forEach(function (c, ci) { c.imgs.forEach(function (n) { seq.push({ ch: ci, src: IMG + n + '.webp', bg: IMG + 'bg-' + n + '.webp' }); }); });
@@ -90,6 +90,7 @@
     var lite = window.matchMedia('(max-width:900px),(hover:none)').matches;
     function endIntro() {
       if (introDone) return; introDone = true; clearInterval(bT);
+      var ldEl = $('.intro-load'); if (ldEl) ldEl.remove();
       /* Only the top few prints fly; the buried ones just drop out, so the
          browser animates 6 layers instead of 21 and the scatter stays smooth. */
       var shown = [].slice.call(burst.querySelectorAll('img.in')), top = shown.slice(lite ? -4 : -6);
@@ -118,28 +119,59 @@
         dy.push(last ? 0 : Math.round(Math.cos(k * 2.9) * 5));
       });
       hero.classList.add('is-intro');
-      var cards = names.map(function (n, i) {
-        var im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = IMG + n + '.webp';
-        im.style.setProperty('--r', rot[i] + 'deg'); im.style.setProperty('--x', dx[i] + 'vw'); im.style.setProperty('--y', dy[i] + 'vh');
-        burst.appendChild(im); return im;
-      });
-      var i = 0, KEEP = lite ? 5 : 9;
-      function go() {
-        bT = setInterval(function () {
-          if (i >= cards.length) { clearInterval(bT); setTimeout(endIntro, 900); return; }
-          cards[i].classList.add('in'); if (i >= KEEP) cards[i - KEEP].classList.add('under'); i++;
-        }, 75);
+      /* Nothing plays until every photo is downloaded AND decoded, so the burst
+         never shows half-loaded or with one photo. A thin loading line appears
+         only if that takes longer than a moment. If the photos still aren't in
+         after LIMIT, the intro is skipped and the site opens normally. */
+      var LIMIT = 12000, got = 0, gaveUp = false;
+      var ld = document.createElement('div'); ld.className = 'intro-load'; ld.setAttribute('aria-hidden', 'true');
+      ld.innerHTML = '<span class="intro-load-t">Loading</span><span class="intro-load-bar"><i></i></span>';
+      hero.appendChild(ld);
+      var showLd = setTimeout(function () { ld.classList.add('on'); }, 450);
+      function bar() { ld.querySelector('i').style.transform = 'scaleX(' + (got / up.length) + ')'; }
+      function fetchOne(n) {
+        return new Promise(function (res, rej) {
+          var im = new Image(); im.decoding = 'async';
+          im.onload = function () { (im.decode ? im.decode() : Promise.resolve()).then(function () { got++; bar(); res(); }, function () { got++; bar(); res(); }); };
+          im.onerror = rej; im.src = IMG + n + '.webp';
+        });
       }
-      var waited = false, ready = function () { if (!waited) { waited = true; go(); } };
-      Promise.all(cards.slice(0, 11).map(function (c) { return c.decode ? c.decode().catch(function () { }) : null; })).then(ready);
-      setTimeout(ready, 2500);
+      function dropLoader() { clearTimeout(showLd); ld.classList.remove('on'); setTimeout(function () { ld.remove(); }, 400); }
+      var limitT = setTimeout(function () { gaveUp = true; dropLoader(); skipIntro(); }, LIMIT);
+      Promise.all(up.map(fetchOne)).then(function () {
+        if (gaveUp || introDone) return;
+        var cards = names.map(function (n, i) {
+          var im = new Image(); im.alt = ''; im.src = IMG + n + '.webp';
+          im.style.setProperty('--r', rot[i] + 'deg'); im.style.setProperty('--x', dx[i] + 'vw'); im.style.setProperty('--y', dy[i] + 'vh');
+          burst.appendChild(im); return im;
+        });
+        return Promise.all(cards.map(function (c) { return c.decode ? c.decode().catch(function () { }) : null; })).then(function () {
+          if (gaveUp || introDone) return;
+          clearTimeout(limitT); dropLoader();
+          var i = 0, KEEP = lite ? 5 : 9;
+          setTimeout(function () {
+            bT = setInterval(function () {
+              if (i >= cards.length) { clearInterval(bT); setTimeout(endIntro, 900); return; }
+              cards[i].classList.add('in'); if (i >= KEEP) cards[i - KEEP].classList.add('under'); i++;
+            }, 75);
+          }, ld.classList.contains('on') ? 350 : 0);
+        });
+      }, function () { if (!gaveUp && !introDone) { clearTimeout(limitT); gaveUp = true; dropLoader(); skipIntro(); } });
+    }
+    /* slow or failed connection: open the site without the burst, and let the
+       next visit try again (the photos will be cached by then) */
+    function skipIntro() {
+      if (introDone) return; introDone = true; clearInterval(bT); burst.innerHTML = '';
+      var ldEl = $('.intro-load'); if (ldEl) ldEl.remove();
+      hero.classList.remove('is-intro'); document.documentElement.classList.remove('intro');
+      if (!paused) startStory();
     }
     var seen = false; try { seen = sessionStorage.getItem('gmp.intro') === '1'; } catch (e) { /* ignore */ }
     if (paused || seen) document.documentElement.classList.remove('intro');
     if (paused) { introDone = true; }
     else if (seen) { introDone = true; startStory(); }
     else playIntro();
-    hero.addEventListener('click', function (e) { if (!introDone && !e.target.closest('a')) endIntro(); });
+    hero.addEventListener('click', function (e) { if (!introDone && !e.target.closest('a')) { if (burst.children.length) endIntro(); else skipIntro(); } });
     motionSubs.push(function (p) { if (!introDone) { endIntro(); } if (p) stopStory(); else startStory(); });
     document.addEventListener('visibilitychange', function () { if (!introDone) return; if (document.hidden) stopStory(); else if (!paused) startStory(); });
   }
